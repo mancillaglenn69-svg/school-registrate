@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Student ID Registration</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0e1520;
+  --surface:  #151f2e;
+  --card:     #1a2740;
+  --border:   #253352;
+  --accent:   #3b82f6;
+  --gold:     #f59e0b;
+  --green:    #10b981;
+  --red:      #ef4444;
+  --text:     #e8edf5;
+  --muted:    #6b7fa3;
+  --font:     'Lexend', sans-serif;
+  --serif:    'Lora', serif;
+  --r:        12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BG PATTERN ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 20% -10%, rgba(59,130,246,0.12), transparent),
+              radial-gradient(ellipse 60% 40% at 80% 110%, rgba(245,158,11,0.08), transparent);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative; z-index: 10;
+  padding: 18px 28px;
+  display: flex; align-items: center; gap: 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(14,21,32,0.8);
+  backdrop-filter: blur(12px);
+}
+.header-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+.header-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.3px; }
+.header-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+/* ── MAIN ── */
+.container {
+  position: relative; z-index: 1;
+  max-width: 960px; margin: 0 auto;
+  padding: 32px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .container { grid-template-columns: 1fr; padding: 16px; }
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #6366f1);
+}
+
+.card-title {
+  font-family: var(--serif);
+  font-size: 1.2rem; font-weight: 600;
+  margin-bottom: 6px;
+}
+.card-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 24px; }
+
+/* ── API CONFIG ── */
+.api-strip {
+  position: relative; z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.api-strip label { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+.api-strip input {
+  flex: 1; background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 7px 12px; font-family: var(--font); font-size: 0.78rem;
+  color: var(--text); outline: none;
+}
+.api-strip input:focus { border-color: var(--accent); }
+
+/* ── FORM FIELDS ── */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; font-size: 0.72rem; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+  margin-bottom: 7px;
+}
+.field label .req { color: var(--gold); margin-left: 3px; }
+.field input, .field select {
+  width: 100%; padding: 12px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r); color: var(--text);
+  font-family: var(--font); font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+.field input::placeholder { color: var(--muted); }
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+}
+.field select option { background: #1a2740; color: #e8edf5; }
+.field select:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Teacher preview chip */
+.teacher-preview {
+  display: none;
+  margin-top: 8px;
+  background: rgba(59,130,246,0.1);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+.teacher-preview.show { display: block; }
+.tp-name { font-weight: 600; color: var(--accent); }
+.tp-phone { color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+.tp-section { color: var(--gold); font-size: 0.74rem; }
+
+/* Progress steps */
+.steps {
+  display: flex; gap: 0; margin-bottom: 28px;
+}
+.step {
+  flex: 1; text-align: center; position: relative;
+  padding-bottom: 14px;
+}
+.step::after {
+  content: '';
+  position: absolute; bottom: 5px; left: 50%; right: -50%;
+  height: 2px; background: var(--border);
+}
+.step:last-child::after { display: none; }
+.step.done::after, .step.active::after { background: var(--accent); }
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; margin: 0 auto 6px;
+  position: relative; z-index: 1;
+  transition: all 0.3s;
+}
+.step.done .step-dot  { background: var(--green); border-color: var(--green); color: white; }
+.step.active .step-dot { background: var(--accent); border-color: var(--accent); color: white; }
+.step-label { font-size: 0.65rem; color: var(--muted); font-weight: 500; }
+.step.active .step-label { color: var(--accent); }
+
+/* Submit button */
+.submit-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  color: white; border: none; border-radius: var(--r);
+  font-family: var(--font); font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  margin-top: 8px; letter-spacing: -0.2px;
+}
+.submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.submit-btn:active { transform: translateY(0); }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ── QR CARD SIDE ── */
+.card-right { position: sticky; top: 80px; }
+
+.placeholder-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 340px; gap: 16px; text-align: center;
+}
+.ph-rings {
+  width: 80px; height: 80px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.ph-rings::before, .ph-rings::after {
+  content: ''; position: absolute;
+  border: 2px solid;
+  border-radius: 50%;
+  animation: ringPulse 2s ease infinite;
+}
+.ph-rings::before { width: 80px; height: 80px; border-color: rgba(59,130,246,0.2); animation-delay: 0s; }
+.ph-rings::after  { width: 56px; height: 56px; border-color: rgba(59,130,246,0.35); animation-delay: 0.4s; }
+.ph-icon { font-size: 1.6rem; position: relative; z-index: 1; }
+@keyframes ringPulse {
+  0%,100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.ph-text { font-size: 0.85rem; color: var(--muted); }
+
+/* ── ID CARD ── */
+.id-wrap { display: none; }
+.id-wrap.show { display: block; }
+
+.id-card {
+  width: 100%; max-width: 320px;
+  aspect-ratio: 85.6/54;
+  background: linear-gradient(135deg, #0c1e3d 0%, #1a3a6b 60%, #0f2d5a 100%);
+  border-radius: 14px;
+  padding: 16px;
+  position: relative; overflow: hidden;
+  margin: 0 auto 20px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+}
+/* decorative circles */
+.id-card::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(245,158,11,0.15), transparent 70%);
+}
+.id-card::after {
+  content: '';
+  position: absolute; bottom: -30px; left: 20px;
+  width: 100px; height: 100px;
+  background: radial-gradient(circle, rgba(59,130,246,0.12), transparent 70%);
+}
+.id-body { position: relative; z-index: 1; display: flex; gap: 12px; height: 100%; }
+.id-left { flex: 1; display: flex; flex-direction: column; }
+.id-school-badge {
+  font-size: 5.5px; font-weight: 700; letter-spacing: 1.2px;
+  color: var(--gold); text-transform: uppercase;
+  line-height: 1.5; opacity: 0.9;
+}
+.id-divider {
+  width: 40%; height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  margin: 5px 0; border-radius: 1px;
+}
+.id-student-name {
+  font-family: var(--serif);
+  font-size: 11.5px; font-weight: 600;
+  color: white; line-height: 1.2;
+  margin-bottom: 4px;
+}
+.id-info-grid { display: flex; flex-direction: column; gap: 1.5px; margin-top: 2px; }
+.id-info-row { font-size: 6px; color: rgba(255,255,255,0.65); }
+.id-info-row strong { color: rgba(255,255,255,0.9); font-weight: 600; }
+.id-right {
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; padding-top: 2px;
+}
+#preview-qr {
+  background: white; border-radius: 6px; padding: 5px;
+  width: 68px; height: 68px;
+  display: flex; align-items: center; justify-content: center;
+}
+#preview-qr canvas { width: 58px !important; height: 58px !important; display: block; }
+
+/* Card action buttons */
+.card-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.act-btn {
+  width: 100%; padding: 12px 16px;
+  border-radius: 10px; border: none;
+  font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 8px; transition: all 0.2s;
+}
+.act-btn.print   { background: var(--accent); color: white; }
+.act-btn.print:hover { background: #2563eb; }
+.act-btn.reset   { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+.act-btn.reset:hover { color: var(--text); }
+
+/* success flash */
+.success-flash {
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.25);
+  border-radius: 10px; padding: 12px 16px;
+  text-align: center; font-size: 0.82rem; color: var(--green);
+  margin-bottom: 16px; display: none;
+}
+.success-flash.show { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--card); border: 1px solid var(--border);
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 0.83rem; font-weight: 500;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease; z-index: 999;
+  white-space: nowrap; max-width: 90vw;
+  border-left: 4px solid var(--accent);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.err  { border-left-color: var(--red); }
+.toast.ok   { border-left-color: var(--green); }
+
+/* ── PRINT STYLES ── */
+@media print {
+  body { background: white; }
+  header, .api-strip, .card-actions, .success-flash,
+  .card:first-child, .card-title, .card-sub, .steps,
+  .toast { display: none !important; }
+  body::before { display: none; }
+  .container { grid-template-columns: 1fr; padding: 0; }
+  .card-right { position: static; }
+  .card.card-right { box-shadow: none; border: none; background: white; padding: 10mm; }
+  .id-wrap { display: block !important; }
+  .id-card {
+    width: 85.6mm; height: 54mm;
+    max-width: none;
+    box-shadow: none;
+    border-radius: 6mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🎓</div>
+  <div>
+    <div class="header-title">Student ID Registration</div>
+    <div class="header-sub">Junior & Senior High School · Grades 7–12</div>
+  </div>
+</header>
+
+<div class="api-strip">
+  <label>API URL</label>
+  <input type="text" id="api-url" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+</div>
+
+<div class="container">
+
+  <!-- LEFT: Form -->
+  <div class="card">
+    <div class="card-title">Register Your Information</div>
+    <div class="card-sub">Fill in your details to generate your QR attendance ID card.</div>
+
+    <div class="steps">
+      <div class="step active" id="step-1">
+        <div class="step-dot">1</div>
+        <div class="step-label">Your Info</div>
+      </div>
+      <div class="step" id="step-2">
+        <div class="step-dot">2</div>
+        <div class="step-label">Class Info</div>
+      </div>
+      <div class="step" id="step-3">
+        <div class="step-dot">✓</div>
+        <div class="step-label">QR Card</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="e.g. Juan Miguel Dela Cruz" autocomplete="name">
+    </div>
+
+    <div class="field">
+      <label>LRN (Learner Reference Number) <span class="req">*</span></label>
+      <input type="text" id="f-lrn" placeholder="12-digit LRN" maxlength="12" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label>Your Contact Number <span class="req">*</span></label>
+      <input type="tel" id="f-phone" placeholder="+63 9XX XXX XXXX" inputmode="tel">
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Grade Level <span class="req">*</span></label>
+        <select id="f-grade" onchange="onGradeChange()">
+          <option value="">Select Grade</option>
+          <option value="7">Grade 7</option>
+          <option value="8">Grade 8</option>
+          <option value="9">Grade 9</option>
+          <option value="10">Grade 10</option>
+          <option value="11">Grade 11</option>
+          <option value="12">Grade 12</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Section</label>
+        <input type="text" id="f-section" placeholder="Auto-filled" readonly
+          style="opacity:0.6;cursor:default">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Advisory Teacher <span class="req">*</span></label>
+      <select id="f-teacher" onchange="onTeacherChange()" disabled>
+        <option value="">— Select grade first —</option>
+      </select>
+      <div class="teacher-preview" id="teacher-preview">
+        <div class="tp-name" id="tp-name">—</div>
+        <div class="tp-section" id="tp-section">—</div>
+        <div class="tp-phone" id="tp-phone">—</div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="register()">
+      <span>🪪</span> Generate My QR ID Card
+    </button>
+  </div>
+
+  <!-- RIGHT: Preview -->
+  <div class="card card-right">
+    <div class="card-title">Your ID Card</div>
+    <div class="card-sub">Your printable QR attendance card will appear here.</div>
+
+    <!-- Placeholder -->
+    <div class="placeholder-state" id="placeholder">
+      <div class="ph-rings"><div class="ph-icon">🪪</div></div>
+      <div class="ph-text">Complete the form to<br>generate your ID card.</div>
+    </div>
+
+    <!-- Card output -->
+    <div class="id-wrap" id="id-wrap">
+      <div class="success-flash" id="success-flash">
+        ✅ Registered successfully! Your QR code is ready.
+      </div>
+
+      <div class="id-card">
+        <div class="id-body">
+          <div class="id-left">
+            <div class="id-school-badge" id="c-school">DEPARTMENT OF EDUCATION<br>REPUBLIC OF THE PHILIPPINES</div>
+            <div class="id-divider"></div>
+            <div class="id-student-name" id="c-name">—</div>
+            <div class="id-info-grid">
+              <div class="id-info-row"><strong>LRN:</strong> <span id="c-lrn">—</span></div>
+              <div class="id-info-row"><strong>Grade:</strong> <span id="c-grade">—</span></div>
+              <div class="id-info-row"><strong>Section:</strong> <span id="c-section">—</span></div>
+              <div class="id-info-row"><strong>Adviser:</strong> <span id="c-teacher">—</span></div>
+              <div class="id-info-row"><strong>ID:</strong> <span id="c-id">—</span></div>
+            </div>
+          </div>
+          <div class="id-right">
+            <div id="preview-qr"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="act-btn print" onclick="window.print()">🖨️ Print ID Card</button>
+        <button class="act-btn reset" onclick="resetForm()">+ Register Another Student</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────
+let API_URL = localStorage.getItem('qrid_api_v2') || '';
+let teacherCache = {};   // grade → [teachers]
+
+const apiInput = document.getElementById('api-url');
+apiInput.value = API_URL;
+apiInput.addEventListener('input', () => {
+  API_URL = apiInput.value.trim();
+  localStorage.setItem('qrid_api_v2', API_URL);
+});
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+// ── API HELPERS ──────────────────────────────────────────────
+async function apiFetch(params) {
+  if (!API_URL) throw new Error('Please enter the Apps Script API URL first.');
+  const url = new URL(API_URL);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const r = await fetch(url.toString());
+  return r.json();
+}
+
+async function apiPost(body) {
+  if (!API_URL) throw new Error('Please enter the Apps Script API URL first.');
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+// ── GRADE CHANGE → load teachers ────────────────────────────
+async function onGradeChange() {
+  const grade = parseInt(document.getElementById('f-grade').value);
+  const teacherSel = document.getElementById('f-teacher');
+  const preview = document.getElementById('teacher-preview');
+
+  // Reset
+  document.getElementById('f-section').value = '';
+  preview.classList.remove('show');
+  teacherSel.innerHTML = '<option value="">Loading teachers…</option>';
+  teacherSel.disabled = true;
+
+  // Update step indicator
+  setStep(grade ? 2 : 1);
+
+  if (!grade) {
+    teacherSel.innerHTML = '<option value="">— Select grade first —</option>';
+    return;
+  }
+
+  try {
+    // Use cache if available
+    if (!teacherCache[grade]) {
+      const data = await apiFetch({ action: 'getTeachers', grade });
+      if (!data.success) throw new Error(data.message);
+      teacherCache[grade] = data.teachers;
+    }
+
+    const teachers = teacherCache[grade];
+    teacherSel.innerHTML = '<option value="">— Choose your adviser —</option>';
+    teachers.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.name;
+      opt.dataset.phone   = t.phone;
+      opt.dataset.section = t.section;
+      opt.textContent = `${t.section} — ${t.name}`;
+      teacherSel.appendChild(opt);
+    });
+    teacherSel.disabled = false;
+
+  } catch(e) {
+    teacherSel.innerHTML = '<option value="">Error loading — check API URL</option>';
+    toast('Could not load teachers: ' + e.message, 'err');
+  }
+}
+
+// ── TEACHER CHANGE ────────────────────────────────────────────
+function onTeacherChange() {
+  const sel = document.getElementById('f-teacher');
+  const opt = sel.options[sel.selectedIndex];
+  const preview = document.getElementById('teacher-preview');
+
+  if (!sel.value) { preview.classList.remove('show'); return; }
+
+  document.getElementById('tp-name').textContent    = opt.value;
+  document.getElementById('tp-section').textContent = '📚 Section: ' + opt.dataset.section;
+  document.getElementById('tp-phone').textContent   = '📞 ' + opt.dataset.phone;
+  document.getElementById('f-section').value         = opt.dataset.section;
+  preview.classList.add('show');
+}
+
+// ── STEP INDICATOR ────────────────────────────────────────────
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('step-' + i);
+    el.className = 'step ' + (i < n ? 'done' : i === n ? 'active' : '');
+  }
+}
+
+// ── REGISTER ─────────────────────────────────────────────────
+async function register() {
+  const name    = document.getElementById('f-name').value.trim();
+  const lrn     = document.getElementById('f-lrn').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  const grade   = document.getElementById('f-grade').value;
+  const section = document.getElementById('f-section').value.trim();
+  const teacher = document.getElementById('f-teacher').value;
+
+  if (!name)    { toast('Please enter your full name.', 'err'); return; }
+  if (!lrn)     { toast('Please enter your LRN.', 'err'); return; }
+  if (!phone)   { toast('Please enter your contact number.', 'err'); return; }
+  if (!grade)   { toast('Please select your grade level.', 'err'); return; }
+  if (!teacher) { toast('Please select your advisory teacher.', 'err'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = `<span style="width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.3);
+    border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;
+    display:inline-block"></span> Registering…`;
+
+  try {
+    const res = await apiPost({
+      action: 'registerStudent',
+      fullName: name, lrn,
+      gradeLevel: 'Grade ' + grade,
+      section, teacherName: teacher, studentPhone: phone
+    });
+
+    if (res.success) {
+      showCard(res.studentId, name, lrn, 'Grade ' + grade, section, teacher, res.qrData);
+      setStep(3);
+      toast('✅ Registration successful!', 'ok');
+    } else {
+      toast('Error: ' + res.message, 'err');
+    }
+  } catch(e) {
+    toast('Network error: ' + e.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>🪪</span> Generate My QR ID Card';
+}
+
+// ── SHOW CARD ─────────────────────────────────────────────────
+function showCard(studentId, name, lrn, grade, section, teacher, qrData) {
+  document.getElementById('placeholder').style.display = 'none';
+  const wrap = document.getElementById('id-wrap');
+  wrap.classList.add('show');
+
+  document.getElementById('c-name').textContent    = name;
+  document.getElementById('c-lrn').textContent     = lrn;
+  document.getElementById('c-grade').textContent   = grade;
+  document.getElementById('c-section').textContent = section;
+  document.getElementById('c-teacher').textContent = teacher;
+  document.getElementById('c-id').textContent      = studentId;
+
+  const qrEl = document.getElementById('preview-qr');
+  qrEl.innerHTML = '';
+  new QRCode(qrEl, {
+    text: qrData,
+    width: 58, height: 58,
+    colorDark: '#0c1e3d',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  const flash = document.getElementById('success-flash');
+  flash.classList.add('show');
+}
+
+function resetForm() {
+  ['f-name','f-lrn','f-phone','f-section'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-grade').value   = '';
+  document.getElementById('f-teacher').value = '';
+  document.getElementById('f-teacher').disabled = true;
+  document.getElementById('f-teacher').innerHTML = '<option value="">— Select grade first —</option>';
+  document.getElementById('teacher-preview').classList.remove('show');
+  document.getElementById('placeholder').style.display = '';
+  document.getElementById('id-wrap').classList.remove('show');
+  document.getElementById('success-flash').classList.remove('show');
+  setStep(1);
+}
+
+// CSS for spinner in btn
+const st = document.createElement('style');
+st.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+document.head.appendChild(st);
+</script>
+</body>
+</html>
